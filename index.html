@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Bot Guru — AI-Powered Stock Trading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1318;
+    --border: #1a2530;
+    --accent: #00e5ff;
+    --accent2: #00ff88;
+    --warn: #ff4444;
+    --text: #e8edf2;
+    --muted: #5a7080;
+    --card: #0f1923;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.5rem 4rem;
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    min-height: 90px;
+  }
+  .logo-wrap { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; }
+  .logo-wrap img {
+    height: 75px; width: auto; object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(0,229,255,0.5)) drop-shadow(0 0 20px rgba(0,229,255,0.2));
+    transition: filter 0.3s;
+  }
+  .logo-wrap:hover img { filter: drop-shadow(0 0 12px rgba(0,229,255,0.8)) drop-shadow(0 0 30px rgba(0,229,255,0.3)); }
+  .logo { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.3px; color: var(--text); line-height: 1; text-shadow: 0 0 20px rgba(0,229,255,0.3); }
+  .logo span { color: var(--accent); text-shadow: 0 0 15px rgba(0,229,255,0.6); }
+  .nav-links { display: flex; gap: 2.5rem; align-items: center; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta { background: var(--accent); color: #000 !important; padding: 0.6rem 1.4rem; border-radius: 4px; font-weight: 700 !important; }
+  .nav-cta:hover { background: #00c8e0 !important; color: #000 !important; }
+
+  /* TICKER */
+  .ticker-bar {
+    position: fixed; top: 90px; left: 0; right: 0; z-index: 99;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 0;
+    overflow: hidden;
+  }
+  .ticker-track { display: flex; gap: 3rem; animation: tickerScroll 40s linear infinite; white-space: nowrap; }
+  .ticker-track:hover { animation-play-state: paused; }
+  @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .ticker-item { display: flex; align-items: center; gap: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+  .ticker-symbol { color: var(--accent); font-weight: 500; }
+  .ticker-price { color: var(--text); }
+  .ticker-pct.up { color: var(--accent2); }
+  .ticker-pct.down { color: var(--warn); }
+  .ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    padding: 200px 4rem 6rem;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-grid {
+    pointer-events: none; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-glow {
+    position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 { font-size: clamp(3rem, 7vw, 6rem); font-weight: 800; line-height: 1.0; letter-spacing: -2px; margin-bottom: 1.5rem; max-width: 900px; }
+  .hero h1 .accent { color: var(--accent); }
+  .hero h1 .accent2 { color: var(--accent2); }
+  .hero p { font-size: 1.15rem; color: var(--muted); max-width: 560px; line-height: 1.7; margin-bottom: 2.5rem; font-weight: 400; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: #000;
+    padding: 0.9rem 2rem; border-radius: 6px;
+    font-weight: 700; font-size: 0.95rem;
+    text-decoration: none; letter-spacing: 0.3px;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-primary:hover { background: #00c8e0; transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent; color: var(--text);
+    padding: 0.9rem 2rem; border-radius: 6px;
+    font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* STATS */
+  .stats { display: flex; gap: 3rem; margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); letter-spacing: -1px; font-family: 'JetBrains Mono', monospace; }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* SECTION */
+  section { padding: 6rem 4rem; }
+  .section-label { font-size: 0.75rem; font-weight: 700; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem; }
+  .section-title { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem; line-height: 1.1; }
+  .section-sub { color: var(--muted); font-size: 1rem; max-width: 500px; line-height: 1.7; }
+
+  /* HOW IT WORKS */
+  .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .how-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; position: relative; overflow: hidden; transition: border-color 0.2s; }
+  .how-card:hover { border-color: rgba(0,229,255,0.3); }
+  .how-num { font-family: 'JetBrains Mono', monospace; font-size: 3rem; font-weight: 500; color: rgba(0,229,255,0.1); position: absolute; top: 1rem; right: 1.5rem; line-height: 1; }
+  .how-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+  .how-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.6rem; }
+  .how-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+  /* FEATURES */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: 3rem; }
+  .feature-item { background: var(--card); padding: 2rem; transition: background 0.2s; }
+  .feature-item:hover { background: #121d27; }
+  .feature-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--accent2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .feature-item h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .feature-item p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* DASHBOARD */
+  .dashboard-preview { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; margin-top: 3rem; font-family: 'JetBrains Mono', monospace; }
+  .dash-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; font-size: 0.8rem; color: var(--muted); }
+  .dash-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); }
+  .dash-row { display: grid; grid-template-columns: 120px 1fr 80px 80px 100px; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; align-items: center; }
+  .dash-row.header { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .dash-sym { color: var(--accent); font-weight: 500; }
+  .dash-up { color: var(--accent2); }
+  .dash-down { color: var(--warn); }
+  .signal-badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 600; text-align: center; }
+  .signal-buy { background: rgba(0,255,136,0.1); color: var(--accent2); }
+  .signal-hold { background: rgba(90,112,128,0.1); color: var(--muted); }
+  .signal-skip { background: rgba(255,68,68,0.05); color: var(--warn); }
+
+  /* CTA */
+  .cta-section { text-align: center; background: linear-gradient(135deg, rgba(0,229,255,0.05) 0%, rgba(0,255,136,0.03) 100%); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .cta-section h2 { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem; }
+  .cta-section p { color: var(--muted); font-size: 1rem; margin-bottom: 2rem; }
+
+  /* FOOTER */
+  footer { padding: 3rem 4rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  footer .logo { font-size: 1rem; }
+  footer p { font-size: 0.8rem; color: var(--muted); }
+  footer a { color: var(--muted); text-decoration: none; font-size: 0.8rem; }
+  footer a:hover { color: var(--accent); }
+  .footer-links { display: flex; gap: 1.5rem; }
+
+  @media (max-width: 768px) {
+    nav { padding: 0.5rem 1.5rem; }
+    .nav-links { gap: 1rem; }
+    .hero, section { padding-left: 1.5rem; padding-right: 1.5rem; }
+    footer { padding: 2rem 1.5rem; flex-direction: column; text-align: center; }
+    .stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo-wrap">
+    <img src="INSANEWEBLOGO.webp" alt="Trading Bot Guru Logo">
+    <div class="logo">Trading<span>Bot</span>Guru</div>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="blog.html">Blog</a>
+    <a href="pricing.html" class="nav-cta">Get the Bot →</a>
+  </div>
+</nav>
+
+<div class="ticker-bar">
+  <div class="ticker-track" id="tickerTrack">
+    <div class="ticker-item"><span class="ticker-symbol">NVDA</span><span class="ticker-price">$—</span><span class="ticker-pct up" id="t-NVDA">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">ASML</span><span class="ticker-price">$—</span><span class="ticker-pct up" id="t-ASML">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">AVGO</span><span class="ticker-price">$—</span><span class="ticker-pct up" id="t-AVGO">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">PLTR</span><span class="ticker-price">$—</span><span class="ticker-pct up" id="t-PLTR">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">AMD</span><span class="ticker-price">$—</span><span class="ticker-pct up" id="t-AMD">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">BTC/USD</span><span class="ticker-price">$—</span><span class="ticker-pct up" id="t-BTCUSD">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">ETH/USD</span><span class="ticker-price">$—</span><span class="ticker-pct up" id="t-ETHUSD">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">SOL/USD</span><span class="ticker-price">$—</span><span class="ticker-pct up" id="t-SOLUSD">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">NVDA</span><span class="ticker-price">$—</span><span class="ticker-pct up">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">ASML</span><span class="ticker-price">$—</span><span class="ticker-pct up">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">AVGO</span><span class="ticker-price">$—</span><span class="ticker-pct up">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">PLTR</span><span class="ticker-price">$—</span><span class="ticker-pct up">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">AMD</span><span class="ticker-price">$—</span><span class="ticker-pct up">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">BTC/USD</span><span class="ticker-price">$—</span><span class="ticker-pct up">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">ETH/USD</span><span class="ticker-price">$—</span><span class="ticker-pct up">—</span></div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item"><span class="ticker-symbol">SOL/USD</span><span class="ticker-price">$—</span><span class="ticker-pct up">—</span></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <h1>Trade Smarter.<br>With <span class="accent">AI</span> on Your<br><span class="accent2">Side.</span></h1>
+  <p>Trading Bot Guru is a fully automated AI-powered trading bot that scans 12 assets every 5 minutes — stocks and crypto — using institutional-grade signals.</p>
+  <div class="hero-btns">
+    <a href="pricing.html" class="btn-primary">3 Bots, 3 Levels — View Pricing →</a>
+    <a href="pricing.html" class="btn-secondary">See What's Included</a>
+  </div>
+  <div class="stats">
+    <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Assets Tracked</div></div>
+    <div class="stat-item"><div class="stat-num">5min</div><div class="stat-label">Scan Interval</div></div>
+    <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">Signal Filters</div></div>
+    <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">Always Running</div></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section>
+  <div class="section-label">How It Works</div>
+  <div class="section-title">Set It Up Once.<br>Let It Run Forever.</div>
+  <p class="section-sub">No trading experience required. The bot handles everything — scanning, analysis, entries, and exits.</p>
+  <div class="how-grid">
+    <div class="how-card"><div class="how-num">01</div><div class="how-icon">📦</div><h3>Download & Install</h3><p>Get the bot file, install Python dependencies, and plug in your Alpaca API keys. Takes about 10 minutes.</p></div>
+    <div class="how-card"><div class="how-num">02</div><div class="how-icon">🤖</div><h3>AI Scans the Market</h3><p>Every 5 minutes, the bot checks RSI, MACD, ADX, VWAP, EMA crossovers, volume, and market regime across 12 assets.</p></div>
+    <div class="how-card"><div class="how-num">03</div><div class="how-icon">⚡</div><h3>Claude Confirms the Trade</h3><p>Before any buy, Claude AI reviews all signals and gives a final BUY / SKIP verdict — a second layer of protection.</p></div>
+    <div class="how-card"><div class="how-num">04</div><div class="how-icon">🛡️</div><h3>Risk Management Runs Automatically</h3><p>Hard stop loss, ATR trailing stops, 30-min cooldowns, and a 5% daily circuit breaker protect your capital at all times.</p></div>
+  </div>
+</section>
+
+<!-- LIVE PREVIEW -->
+<section style="padding-top: 0;">
+  <div class="section-label">Live Bot Output</div>
+  <div class="section-title">Watch It Think in Real Time.</div>
+  <p class="section-sub">This is exactly what the bot logs every 5 minutes as it scans the market.</p>
+  <div class="dashboard-preview">
+    <div class="dash-header"><div class="dash-dot"></div> AI Infrastructure Bot v7.1 — Live Scan</div>
+    <div class="dash-row header"><span>Symbol</span><span>Price</span><span>RSI</span><span>ADX</span><span>Signal</span></div>
+    <div class="dash-row"><span class="dash-sym">NVDA</span><span>$875.40</span><span class="dash-up">58.2</span><span>31.4</span><span class="signal-badge signal-buy">BUY</span></div>
+    <div class="dash-row"><span class="dash-sym">AVGO</span><span>$379.42</span><span class="dash-up">56.6</span><span>61.7</span><span class="signal-badge signal-hold">HOLD</span></div>
+    <div class="dash-row"><span class="dash-sym">PLTR</span><span>$132.26</span><span class="dash-down">70.0</span><span>40.9</span><span class="signal-badge signal-skip">SKIP</span></div>
+    <div class="dash-row"><span class="dash-sym">BTC/USD</span><span>$74,843</span><span class="dash-down">85.5</span><span>61.1</span><span class="signal-badge signal-skip">SKIP</span></div>
+    <div class="dash-row"><span class="dash-sym">ETH/USD</span><span>$2,378</span><span class="dash-up">59.1</span><span>38.2</span><span class="signal-badge signal-hold">HOLD</span></div>
+    <div class="dash-row"><span class="dash-sym">SOL/USD</span><span>$86.63</span><span class="dash-up">55.3</span><span>50.4</span><span class="signal-badge signal-hold">HOLD</span></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section>
+  <div class="section-label">Features</div>
+  <div class="section-title">Built Like a Hedge Fund Bot.</div>
+  <p class="section-sub">Every feature was designed to protect capital first, and maximize gains second.</p>
+  <div class="features-grid">
+    <div class="feature-item"><div class="feature-tag">Risk</div><h3>Hard Stop Loss + ATR Trailing Stop</h3><p>2% hard floor on every position, plus a dynamic trailing stop that locks in profits as price moves up.</p></div>
+    <div class="feature-item"><div class="feature-tag">Signal</div><h3>VWAP + Multi-Timeframe Filter</h3><p>Only buys above VWAP with daily trend confirmation. No fighting the tape.</p></div>
+    <div class="feature-item"><div class="feature-tag">AI</div><h3>Claude AI Trade Confirmation</h3><p>Every potential entry gets reviewed by Claude Haiku before the order goes through.</p></div>
+    <div class="feature-item"><div class="feature-tag">Execution</div><h3>Limit Orders Only</h3><p>All buys use slippage-protected limit orders. You never pay more than 0.2% above signal price.</p></div>
+    <div class="feature-item"><div class="feature-tag">Protection</div><h3>5% Daily Circuit Breaker</h3><p>If the account drops 5% in a day, all trading halts for 6 hours. No revenge trading spirals.</p></div>
+    <div class="feature-item"><div class="feature-tag">Sizing</div><h3>Volatility-Adjusted Position Sizing</h3><p>Kelly criterion + ATR scaling. Wild stocks get smaller positions. Stable stocks get more capital.</p></div>
+    <div class="feature-item"><div class="feature-tag">Logging</div><h3>CSV Trade Log</h3><p>Every trade, skip, and reason logged to a CSV file so you can review performance anytime.</p></div>
+    <div class="feature-item"><div class="feature-tag">Automation</div><h3>Runs 24/7 via systemd</h3><p>Auto-starts on reboot. Never needs babysitting. Set it and leave it.</p></div>
+    <div class="feature-item"><div class="feature-tag">Assets</div><h3>12 Assets — Stocks + Crypto</h3><p>NVDA, ASML, AVGO, PLTR, AMD + BTC, ETH, SOL and more. Diversified by design.</p></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-label" style="text-align:center">Get Started Today</div>
+  <h2>Your Bot. Your Rules.<br>Your Profits.</h2>
+  <p>Three bots. Three levels. One-time payment. Yours to keep and run forever.</p>
+  <a href="pricing.html" class="btn-primary" style="font-size:1.1rem; padding: 1rem 2.5rem; display:inline-flex;">3 Bots, 3 Levels — View Pricing →</a>
+</section>
+
+<footer>
+  <div class="logo">Trading<span style="color:var(--accent)">Bot</span>Guru</div>
+  <p>© 2026 TradingBotGuru. For educational purposes. Not financial advice.</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="blog.html">Blog</a>
+    <a href="pricing.html">Buy Now</a>
+  </div>
+</footer>
+
+<script>
+const JSONBIN_BIN_ID = "69d724b9aaba882197db837b";
+const JSONBIN_ACCESS_KEY = "$2a$10$bOCOlqNLuJEz/L9wP/PMnO6CPU3OWRYUO5KRWLeZiyeILNkY0eyfq";
+async function fetchPrices() {
+  try {
+    const r = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+      headers: { "X-Access-Key": JSONBIN_ACCESS_KEY }
+    });
+    const data = await r.json();
+    const prices = data.record.prices;
+    prices.forEach(item => {
+      const key = item.symbol.replace("/", "");
+      const el = document.getElementById(`t-${key}`);
+      if (el) {
+        el.textContent = `${item.pct >= 0 ? '+' : ''}${item.pct}%`;
+        el.className = `ticker-pct ${item.pct >= 0 ? 'up' : 'down'}`;
+      }
+    });
+  } catch(e) {}
+}
+fetchPrices();
+setInterval(fetchPrices, 300000);
+</script>
+
+<footer style="background:#0a0a0a;border-top:1px solid #00e5ff22;padding:20px;text-align:center;font-family:monospace;font-size:0.7rem;color:#555;line-height:1.6;">Trading Bot Guru is not a registered investment advisor. All content is for educational and entertainment purposes only and does not constitute financial advice. Trading involves substantial risk of loss. Past performance, including simulated or paper trading results, is not indicative of future results. You may lose some or all of your capital. By using this site or purchasing any product, you agree to our <a href="terms.html" style="color:#00e5ff;text-decoration:none;">Terms of Service</a> and <a href="privacy.html" style="color:#00e5ff;text-decoration:none;">Privacy Policy</a>. Results shown are from simulated paper trading and may not reflect live trading performance. Trade at your own risk.<br><br>© 2026 Trading Bot Guru. All rights reserved.</footer>
+
+</body>
+</html>
